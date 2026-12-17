@@ -1,6 +1,5 @@
 """What's playing in any app (Spotify, YouTube in the browser, ...) and its album art, via Windows' media
 session API: the same source as the media popup next to the volume flyout."""
-import asyncio
 import hashlib
 import io
 import logging
@@ -198,7 +197,7 @@ def now_playing() -> dict | None:
         with _backoff_lock:
             _backoff["wait"] = 0.0
         return info
-    except (asyncio.TimeoutError, TimeoutError):
+    except TimeoutError:
         with _backoff_lock:
             _backoff["wait"] = min(MAX_WAIT, _backoff["wait"] * 2 or FIRST_WAIT)
             _backoff["until"] = time.time() + _backoff["wait"]

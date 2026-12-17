@@ -18,7 +18,7 @@ _STOP_PHRASE = re.compile(
     r"(?:stop|cancel|abort|halt|enough|never\s?mind|forget it|"
     r"stop (?:it|that|this|now|working|everything|what you'?re doing)|cancel (?:it|that|this)|"
     r"спри|стоп|стига|откажи|няма значение|спри (?:се|това|веднага))"
-    r"(?:\s+(?:please|jarvis|now|моля|джарвис))?[\s.!]*$", re.I)
+    r"(?:\s+(?:please|jarvis|now|моля|джарвис))?[\s.!]*$", re.IGNORECASE)
 
 
 def is_stop_phrase(text: str) -> bool:
@@ -53,7 +53,7 @@ def on_stop(fn) -> None:
 
 def stop() -> None:
     _event.set()
-    for fn in list(_hooks):
+    for fn in _hooks:
         try:
             fn()
         except Exception:
@@ -84,5 +84,5 @@ def wait(fn, *args, **kwargs):
 
 def kill_tree(pid: int) -> None:
     """End a process and everything it started (Claude Code and its tool server)."""
-    subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True,
+    subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True, check=False,
                    creationflags=subprocess.CREATE_NO_WINDOW)

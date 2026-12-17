@@ -100,7 +100,7 @@ def _own_python() -> str | None:
     if not exe.exists():
         return None
     try:
-        r = subprocess.run([str(exe), "-c", "import cv2"], capture_output=True, timeout=25,
+        r = subprocess.run([str(exe), "-c", "import cv2"], capture_output=True, check=False, timeout=25,
                            creationflags=subprocess.CREATE_NO_WINDOW)
         return str(exe) if r.returncode == 0 else None
     except (OSError, subprocess.TimeoutExpired):
@@ -127,7 +127,7 @@ def capture(index: int = 0) -> bytes:
     out = Path(tempfile.gettempdir()) / "jarvis_cam.jpg"
     out.unlink(missing_ok=True)
     try:
-        r = subprocess.run([exe, "-c", _SNAP, str(out), str(index)], capture_output=True, timeout=30,
+        r = subprocess.run([exe, "-c", _SNAP, str(out), str(index)], capture_output=True, check=False, timeout=30,
                            creationflags=subprocess.CREATE_NO_WINDOW)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise RuntimeError(f"couldn't start the camera: {e}") from e

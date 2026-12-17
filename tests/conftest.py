@@ -44,8 +44,8 @@ sys.modules["jarvis.tools"] = tools
 
 windows = types.ModuleType("jarvis.windows")
 windows.LAYOUTS = ("auto", "rows", "columns", "grid", "maximize")
-windows.list_windows = lambda: []
-windows.list_monitors = lambda: []
+windows.list_windows = list
+windows.list_monitors = list
 sys.modules["jarvis.windows"] = windows
 
 apps = types.ModuleType("jarvis.apps")

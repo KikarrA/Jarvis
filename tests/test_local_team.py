@@ -82,7 +82,7 @@ def test_complexity(text, expected):
 
 
 def test_simple_command_goes_to_hermes(team):
-    brain, fake, handle, steps = team(["hermes3:8b", "qwen3:8b"], {"hermes3:8b": [say("Opened Spotify.")]})
+    _brain, fake, handle, _steps = team(["hermes3:8b", "qwen3:8b"], {"hermes3:8b": [say("Opened Spotify.")]})
     assert handle("open spotify") == "Opened Spotify."
     assert fake.chats == [("hermes3:8b", False)]
 
@@ -110,18 +110,18 @@ def test_qwen_takes_over_when_hermes_is_stuck(team):
 
 
 def test_claude_when_both_are_stuck(team):
-    brain, fake, handle, steps = team(["hermes3:8b", "qwen3:8b"], {"hermes3:8b": [say("")], "qwen3:8b": [say("")]})
+    _brain, _fake, handle, steps = team(["hermes3:8b", "qwen3:8b"], {"hermes3:8b": [say("")], "qwen3:8b": [say("")]})
     assert handle("mute the pc") == "claude did it"
     assert ("Brain", "The local brain couldn't do it, so Claude is trying…") in steps
 
 
 def test_vision_goes_straight_to_claude(team):
-    brain, fake, handle, steps = team(["hermes3:8b", "qwen3:8b"], {})
+    _brain, fake, handle, _steps = team(["hermes3:8b", "qwen3:8b"], {})
     assert handle("what's on my screen") == "claude did it" and fake.chats == []
 
 
 def test_qwen_not_downloaded_yet_hermes_tries(team):
-    brain, fake, handle, steps = team(["hermes3:8b"], {"hermes3:8b": [say("Done both.")]})
+    _brain, fake, handle, _steps = team(["hermes3:8b"], {"hermes3:8b": [say("Done both.")]})
     assert handle("open spotify and discord") == "Done both."
     assert fake.chats == [("hermes3:8b", False)]
 
@@ -154,14 +154,14 @@ def test_local_status(monkeypatch):
 
 def test_promise_without_acting_is_handed_over(team):
     """ "Sure, I will send you the video" with no tool run did nothing: Qwen3 gets a go instead."""
-    brain, fake, handle, steps = team(["hermes3:8b", "qwen3:8b"], {
+    _brain, _fake, handle, _steps = team(["hermes3:8b", "qwen3:8b"], {
         "hermes3:8b": [say("Sure, I will send you the video.")], "qwen3:8b": [say("Muted.")]})
     assert handle("mute the pc") == "Muted."
 
 
 def test_giving_up_after_a_failed_tool_is_handed_over(team, monkeypatch):
     monkeypatch.setattr(hermes.tools, "run", lambda name, args: "Error: path\to\video.mp4 isn't a file.", raising=False)
-    brain, fake, handle, steps = team(["hermes3:8b"], {"hermes3:8b": [
+    _brain, _fake, handle, _steps = team(["hermes3:8b"], {"hermes3:8b": [
         call("send_file_to_phone", path="path/to/video.mp4"),
         say("Apologies for the confusion. Could you please provide the correct file path?")]})
     assert handle("send the clip") == "claude did it"
@@ -171,7 +171,7 @@ def test_local_brain_is_told_the_last_file_sent(team, monkeypatch, tmp_path):
     clip = tmp_path / "site.webm"
     clip.write_bytes(b"v")
     monkeypatch.setattr(hermes.outbox, "last_sent", lambda: str(clip))
-    brain, fake, handle, steps = team(["hermes3:8b"], {"hermes3:8b": [say("Sent it.")]})
+    _brain, _fake, handle, _steps = team(["hermes3:8b"], {"hermes3:8b": [say("Sent it.")]})
     seen = []
     real_post = hermes.requests.post
     monkeypatch.setattr(hermes.requests, "post", lambda url, json=None, **kw: seen.append(json) or real_post(url, json=json, **kw))
@@ -188,7 +188,7 @@ def test_local_brain_sees_the_shared_conversation(team, monkeypatch, tmp_path):
     monkeypatch.setattr(memory, "_conv", {})
     memory.record(None, "open spotify", "Opened Spotify.", ["Opening Spotify…"])
     memory.remember("The user's sister is Ana; her email is ana@example.com")
-    brain, fake, handle, steps = team(["hermes3:8b"], {"hermes3:8b": [say("Closed Spotify.")]})
+    _brain, fake, handle, _steps = team(["hermes3:8b"], {"hermes3:8b": [say("Closed Spotify.")]})
     assert handle("close it") == "Closed Spotify."
     system, *rest = fake.bodies[0]["messages"]
     assert "User (just now): open spotify" in system["content"] and "Jarvis did: Opening Spotify" in system["content"]
@@ -202,7 +202,7 @@ def test_local_brain_sees_the_shared_conversation(team, monkeypatch, tmp_path):
 ])
 def test_follow_ups_go_to_qwen_when_there_is_a_conversation(team, monkeypatch, text, followup):
     monkeypatch.setattr(hermes.memory, "background", lambda *a, **k: "The conversation so far: ...")
-    brain, fake, handle, steps = team(["hermes3:8b", "qwen3:8b"], {"hermes3:8b": [say("Done.")],
+    _brain, fake, handle, _steps = team(["hermes3:8b", "qwen3:8b"], {"hermes3:8b": [say("Done.")],
                                                                    "qwen3:8b": [say("Done.")]})
     handle(text)
     assert fake.chats[0][0] == ("qwen3:8b" if followup else "hermes3:8b")
@@ -210,7 +210,7 @@ def test_follow_ups_go_to_qwen_when_there_is_a_conversation(team, monkeypatch, t
 
 def test_no_conversation_means_hermes_for_short_commands(team, monkeypatch):
     monkeypatch.setattr(hermes.memory, "background", lambda *a, **k: "")
-    brain, fake, handle, steps = team(["hermes3:8b", "qwen3:8b"], {"hermes3:8b": [say("Closed it.")]})
+    _brain, fake, handle, _steps = team(["hermes3:8b", "qwen3:8b"], {"hermes3:8b": [say("Closed it.")]})
     assert handle("close it") == "Closed it." and fake.chats[0][0] == "hermes3:8b"
 
 
@@ -218,7 +218,7 @@ def test_tool_call_written_as_text_is_run(team, monkeypatch):
     ran = []
     monkeypatch.setattr(hermes.tools, "run", lambda name, args: ran.append((name, args)) or "Closed.", raising=False)
     monkeypatch.setattr(hermes.memory, "background", lambda *a, **k: "")
-    brain, fake, handle, steps = team(["hermes3:8b"], {"hermes3:8b": [
+    _brain, _fake, handle, _steps = team(["hermes3:8b"], {"hermes3:8b": [
         say('{\n  "arguments": {"action": "close", "window": "Spotify"},\n  "name": "window_action"\n}'),
         say("Closed Spotify. Is there anything else you would like me to do?")]})
     monkeypatch.setattr(hermes.tools, "TOOLS", [{"name": "window_action"}], raising=False)
@@ -229,7 +229,7 @@ def test_tool_call_written_as_text_is_run(team, monkeypatch):
 def test_claude_first_by_default(team, monkeypatch):
     """Claude does the command; the local team isn't even asked."""
     import types
-    brain, fake, handle, steps = team(["hermes3:8b", "qwen3:8b"], {"hermes3:8b": [say("local")]})
+    brain, fake, handle, _steps = team(["hermes3:8b", "qwen3:8b"], {"hermes3:8b": [say("local")]})
     monkeypatch.setitem(hermes.settings, "local_first", False)
     monkeypatch.setattr(brain, "_claude", lambda: types.SimpleNamespace(failed=False))
     assert handle("open spotify and play jazz") == "claude did it" and fake.chats == []
@@ -237,7 +237,7 @@ def test_claude_first_by_default(team, monkeypatch):
 
 def test_local_team_steps_in_when_claude_cant_answer(team, monkeypatch):
     import types
-    brain, fake, handle, steps = team(["hermes3:8b", "qwen3:8b"], {"hermes3:8b": [say("Muted.")]})
+    brain, _fake, handle, steps = team(["hermes3:8b", "qwen3:8b"], {"hermes3:8b": [say("Muted.")]})
     monkeypatch.setitem(hermes.settings, "local_first", False)
     brain._fallback = types.SimpleNamespace(failed=True)   # Claude answered, but only with "I can't right now"
     assert handle("mute") == "Muted."
@@ -248,7 +248,7 @@ def test_ticks_only_qwen(team, monkeypatch):
     """The model picker: only Qwen3 ticked. A simple command goes to Qwen3, and Claude is never asked."""
     for k, v in (("use_claude", False), ("use_hermes", False), ("use_qwen", True)):
         monkeypatch.setitem(hermes.settings, k, v)
-    brain, fake, handle, steps = team(["hermes3:8b", "qwen3:8b"], {"qwen3:8b": [say("Muted.")]})
+    brain, fake, handle, _steps = team(["hermes3:8b", "qwen3:8b"], {"qwen3:8b": [say("Muted.")]})
     assert handle("mute") == "Muted." and [m for m, _ in fake.chats] == ["qwen3:8b"]
     assert handle("what's on my screen") != "claude did it" and not brain.claude_got   # stuck: no Claude, no tokens
 
@@ -256,5 +256,5 @@ def test_ticks_only_qwen(team, monkeypatch):
 def test_ticks_only_claude(team, monkeypatch):
     for k, v in (("use_claude", True), ("use_hermes", False), ("use_qwen", False)):
         monkeypatch.setitem(hermes.settings, k, v)
-    brain, fake, handle, steps = team(["hermes3:8b", "qwen3:8b"], {})
+    _brain, fake, handle, _steps = team(["hermes3:8b", "qwen3:8b"], {})
     assert handle("mute") == "claude did it" and fake.chats == []

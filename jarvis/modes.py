@@ -103,9 +103,9 @@ def run(name: str) -> str:
                 apps.open_target(target)
                 continue
             if kind == "app":
-                msg, w = apps.launch_app(target, skip=claimed)
+                _msg, w = apps.launch_app(target, skip=claimed)
             else:
-                msg, w = apps.launch_folder(target, reuse=True, skip=claimed)
+                _msg, w = apps.launch_folder(target, reuse=True, skip=claimed)
             if w:
                 placed.append(w)
                 claimed.add(w.hwnd)

@@ -8,15 +8,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from jarvis.windows import enable_dpi_awareness  # noqa: E402
+from jarvis.windows import enable_dpi_awareness
 
 enable_dpi_awareness()
 
-import mcp.types as types  # noqa: E402
-from mcp.server.lowlevel import Server  # noqa: E402
-from mcp.server.stdio import stdio_server  # noqa: E402
+from mcp import types
+from mcp.server.lowlevel import Server
+from mcp.server.stdio import stdio_server
 
-from jarvis import tools  # noqa: E402
+from jarvis import tools
 
 
 async def list_tools(_ctx, _params) -> types.ListToolsResult:

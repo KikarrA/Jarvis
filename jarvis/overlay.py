@@ -59,7 +59,7 @@ def _mix(color: str, amount: float) -> str:
     """The colour faded towards the glass (Tk has no see-through colours): amount 1 = full colour, 0 = the glass."""
     a = max(0.0, min(1.0, amount))
     r, g, b = (int(color[i:i + 2], 16) for i in (1, 3, 5))
-    return "#%02x%02x%02x" % tuple(round(t + (v - t) * a) for v, t in zip((r, g, b), TINT))
+    return "#{:02x}{:02x}{:02x}".format(*tuple(round(t + (v - t) * a) for v, t in zip((r, g, b), TINT)))
 
 
 def _primary_size():

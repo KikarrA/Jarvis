@@ -198,7 +198,7 @@ def match_score(win: Window, query: str) -> int:
         return 80
     if proc and proc in win.app:
         return 60
-    if title.startswith(q + " ") or title.startswith(q + " -"):
+    if title.startswith((q + " ", q + " -")):
         return 50
     if q in title:
         return 40

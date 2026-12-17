@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from jarvis.windows import enable_dpi_awareness  # noqa: E402
+from jarvis.windows import enable_dpi_awareness
 
 TITLE = "Pair your phone with Jarvis"
 BG, CARD, TEXT, SUB, BLUE, LINE = "#0b0d12", "#161a22", "#f2f4f8", "#9aa3b2", "#3b82f6", "#262c38"

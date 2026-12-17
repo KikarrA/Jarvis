@@ -34,7 +34,7 @@ def _python() -> str | None:
     for exe in candidates:
         if exe and Path(exe).exists():
             try:
-                r = subprocess.run([exe, "-c", "import cv2"], capture_output=True, timeout=25,
+                r = subprocess.run([exe, "-c", "import cv2"], capture_output=True, check=False, timeout=25,
                                    creationflags=subprocess.CREATE_NO_WINDOW)
                 if r.returncode == 0:
                     return exe
@@ -60,7 +60,6 @@ def _find_running() -> psutil.Process | None:
 
 
 def running() -> bool:
-    global _proc
     if _proc and _proc.poll() is None:
         return True
     return _find_running() is not None

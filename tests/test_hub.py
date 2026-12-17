@@ -108,6 +108,7 @@ print(hub.handle({"op": "status"})["ok"], hub.handle({"op": "list"})["text"][:9]
 
 
 def test_the_hub_needs_nothing_from_windows():
-    r = subprocess.run([sys.executable, "-c", BLOCK_WINDOWS], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    r = subprocess.run([sys.executable, "-c", BLOCK_WINDOWS], cwd=ROOT, capture_output=True, check=False, text=True,
+                       timeout=60)
     assert r.returncode == 0, r.stderr[-2000:]
     assert r.stdout.split()[0] == "True"

@@ -46,13 +46,13 @@ CLAUDE_HINTS = (
 # Exact file searches: Hermes tends to grab the wrong tool, so send these to Claude for a precise answer.
 _FILE_SEARCH = re.compile(
     r"\b(find|search(?! the web)|locate|where'?s|where is|list (?:all |any )?)\b.*"
-    r"\b(files?|pdfs?|documents?|folders?|photos?|images?|\.\w{2,4})\b", re.I)
+    r"\b(files?|pdfs?|documents?|folders?|photos?|images?|\.\w{2,4})\b", re.IGNORECASE)
 
 # A command counts as "complex" (Qwen3 first) when it has several parts, is long, or asks for thinking.
 _COMPLEX = re.compile(
     r"\b(and|then|also|after that|afterwards|but|before|if|unless)\b|[,;]|"
     r"\b(why|how (do|does|can|could|should|would|much|many)|explain|analy[sz]e|summari[sz]e|compare|review|"
-    r"plan|figure out|work out|decide|write|draft|organi[sz]e|sort|clean up|tidy|which|what should)\b", re.I)
+    r"plan|figure out|work out|decide|write|draft|organi[sz]e|sort|clean up|tidy|which|what should)\b", re.IGNORECASE)
 COMPLEX_WORDS = 14
 
 # A follow-up leans on the conversation ("close it", "send that to her", "do it again") and a question may be about
@@ -61,7 +61,7 @@ COMPLEX_WORDS = 14
 _FOLLOWUP = re.compile(
     r"\b(it|its|it's|that|this|these|those|them|they|he|she|him|her|his|again|same|other|another|instead|too|"
     r"also|back|last|previous|earlier|before|one)\b|^(and|also|now|then|so|ok|okay|no|yes)\b|"
-    r"^(what|who|where|when|which|did|do you|have you|remember)\b|\?\s*$", re.I)
+    r"^(what|who|where|when|which|did|do you|have you|remember)\b|\?\s*$", re.IGNORECASE)
 
 # Earlier exchanges reach the local models as a written transcript in the system message (from memory.py, shared
 # with Claude), never as replayed chat turns: replaying old tool calls made the small model answer a NEW command
@@ -83,17 +83,18 @@ QWEN_NOTE = (
     "happened, or for a question, a complete and specific answer. Talk to the user as \"you\" (\"your sister\"), "
     "never \"the user\".")
 
-_THINK_TAGS = re.compile(r"<think>(.*?)</think>", re.S)
+_THINK_TAGS = re.compile(r"<think>(.*?)</think>", re.DOTALL)
 # Hermes sometimes writes its tool call as text ('{"name": "window_action", "arguments": {...}}') instead of making it.
-_TEXT_CALL = re.compile(r"^\s*(?:<tool_call>|```(?:json)?)?\s*(\{.*\}|\[.*\])\s*(?:</tool_call>|```)?\s*$", re.S)
+_TEXT_CALL = re.compile(r"^\s*(?:<tool_call>|```(?:json)?)?\s*(\{.*\}|\[.*\])\s*(?:</tool_call>|```)?\s*$", re.DOTALL)
 # "Is there anything else you would like me to do?" adds nothing when spoken.
-_FILLER = re.compile(r"\s*(Is there anything else[^.?!]*|Let me know if (you need|there's)[^.?!]*)[.?!]+\s*$", re.I)
+_FILLER = re.compile(r"\s*(Is there anything else[^.?!]*|Let me know if (you need|there's)[^.?!]*)[.?!]+\s*$",
+                     re.IGNORECASE)
 # An answer that only promises ("Sure, I will send it") without a tool having run did nothing: hand it over.
-_PROMISE = re.compile(r"\b(I will|I'll|let me|I am going to|I'm going to|please wait|one moment)\b", re.I)
+_PROMISE = re.compile(r"\b(I will|I'll|let me|I am going to|I'm going to|please wait|one moment)\b", re.IGNORECASE)
 # Giving up after a tool failed ("Apologies… could you provide the correct path?"): the next brain tries instead.
 _GAVE_UP = re.compile(r"\b(apolog|sorry|confusion|could you (please )?(provide|give|tell)|correct (file )?path|"
-                      r"seems (there|that) (might|may) (have been|be)|recheck)", re.I)
-_MARKDOWN = re.compile(r"\*\*|__|`|^#+\s*", re.M)   # the answer is spoken, so no **bold** read out loud
+                      r"seems (there|that) (might|may) (have been|be)|recheck)", re.IGNORECASE)
+_MARKDOWN = re.compile(r"\*\*|__|`|^#+\s*", re.MULTILINE)   # the answer is spoken, so no **bold** read out loud
 
 
 def is_complex(command: str) -> bool:

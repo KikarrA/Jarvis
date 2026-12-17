@@ -50,14 +50,17 @@ def test_cloud_runs_tools_and_counts_the_cost(monkeypatch):
     ]
     sent, ran, spent = [], [], []
     monkeypatch.setattr(cloud, "secret", lambda name: "key")
-    monkeypatch.setattr(cloud.requests, "post", lambda url, **kw: (sent.append(kw["json"]), type("R", (), {
-        "status_code": 200, "text": "", "json": lambda self, r=replies.pop(0): r})())[1])
+    def reply(url, **kw):
+        sent.append(kw["json"])
+        body = replies.pop(0)
+        return type("R", (), {"status_code": 200, "text": "", "json": lambda self: body})()
+    monkeypatch.setattr(cloud.requests, "post", reply)
     monkeypatch.setattr(cloud.tools, "run", lambda name, args: ran.append((name, args)) or "Opened.", raising=False)
     monkeypatch.setattr(cloud.usage, "record_other", lambda p, i, o, c=0.0: spent.append(c))
     monkeypatch.setattr(cloud.memory, "context", lambda *a, **k: "")
     monkeypatch.setattr(cloud, "system_prompt", lambda: "You are Jarvis.")
     monkeypatch.setitem(cloud.settings, "chatgpt_price", [1.0, 10.0])
-    monkeypatch.setattr("jarvis.hermes._ollama_tools", lambda: [])
+    monkeypatch.setattr("jarvis.hermes._ollama_tools", list)
     brain = cloud.CloudBrain("chatgpt")
     assert brain.handle("open spotify") == "Opened Spotify." and not brain.failed
     assert ran == [("open_app", {"name": "Spotify"})]

@@ -64,7 +64,7 @@ def _run_reader() -> dict:
         for attempt in range(3):
             try:
                 out = subprocess.run(["node", str(SCRIPT), str(hidden_browser.PROFILE), known], cwd=str(ROOT),
-                                     capture_output=True, text=True, encoding="utf-8", timeout=150,
+                                     capture_output=True, check=False, text=True, encoding="utf-8", timeout=150,
                                      creationflags=subprocess.CREATE_NO_WINDOW)
                 line = (out.stdout.strip().splitlines() or ["{}"])[-1]
                 data = json.loads(line)

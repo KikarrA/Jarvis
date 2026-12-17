@@ -7,12 +7,12 @@ Two interchangeable brains:
 """
 import atexit
 import json
-import os
 import logging
+import os
 import queue
-import sys
 import shutil
 import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -303,7 +303,7 @@ def make_brain_named(name: str):
     if name == "api":
         return ApiBrain()
     if name == "hermes":
-        from .hermes import HermesBrain   # imported lazily so hermes.py can import from this module
+        from .hermes import HermesBrain  # imported lazily so hermes.py can import from this module
         return HermesBrain()
     return ClaudeCodeBrain()
 

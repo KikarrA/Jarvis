@@ -4,16 +4,17 @@ try_handle(text) returns a spoken-style answer if it fully understood and did th
 Claude brain handle it. It only acts when it's confident; anything compound/unusual falls back to Claude so
 nothing is half-done.
 """
+import datetime
 import logging
 import re
 
-from . import apps, modes, quips, tools
+from . import apps, quips, tools
 from . import windows as win
 from .config import settings
 
 log = logging.getLogger("jarvis.nlu")
 
-WAKE = re.compile(r"^\s*(hey\s+|ok\s+|okay\s+)?(jarvis|jervis|javis)[\s,]*", re.I)
+WAKE = re.compile(r"^\s*(hey\s+|ok\s+|okay\s+)?(jarvis|jervis|javis)[\s,]*", re.IGNORECASE)
 FOLDER_WORDS = {"file explorer", "explorer", "files", "file folder", "a file folder", "folder", "a folder"}
 POSITIONS = ("left", "right", "vertical", "main", "middle", "primary")
 LAYOUTS = {"side by side": "columns", "columns": "columns", "stacked": "rows", "rows": "rows",
@@ -22,7 +23,7 @@ LAYOUTS = {"side by side": "columns", "columns": "columns", "stacked": "rows", "
 ORDINALS = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 # "X and Y", "X, then Y": more than one request. The quick patterns below only ever do one thing, so a compound
 # command goes to Claude, which does every part instead of silently doing just the first.
-COMPOUND = re.compile(r"\b(and|then|also|after that|afterwards|but|before)\b|[,;]", re.I)
+COMPOUND = re.compile(r"\b(and|then|also|after that|afterwards|but|before)\b|[,;]", re.IGNORECASE)
 
 
 def clean(text: str) -> str:
@@ -71,7 +72,7 @@ def simple(pattern, compound_ok: bool = False):
     """Register a quick pattern. compound_ok=True lets it run even when the text contains "and"/"then"/commas
     (e.g. a reminder's message: "remind me at 5 to call mom and dad")."""
     def deco(fn):
-        SIMPLE.append((re.compile(pattern, re.I), fn, compound_ok))
+        SIMPLE.append((re.compile(pattern, re.IGNORECASE), fn, compound_ok))
         return fn
     return deco
 
@@ -221,7 +222,7 @@ def _power(m, text):
 # ---------------------------------------------------------------- "play X on spotify"
 
 def _play_query(text: str) -> str | None:
-    m = re.match(r"^play\s+(.+?)(?:\s+(?:on|in|with)\s+spotify)?$", text.strip(), re.I)
+    m = re.match(r"^play\s+(.+?)(?:\s+(?:on|in|with)\s+spotify)?$", text.strip(), re.IGNORECASE)
     if not m:
         return None
     q = m.group(1).strip()
@@ -232,8 +233,8 @@ def _play_query(text: str) -> str | None:
 
 # ---------------------------------------------------------------- opening apps/folders/projects + arranging
 
-OPEN_VERB = re.compile(r"^(open|launch|start|run|bring up|pull up|fire up|get me)\s+", re.I)
-SPLIT = re.compile(r"\s*,\s*|\s+and\s+|\s*&\s*|\s+then\s+", re.I)
+OPEN_VERB = re.compile(r"^(open|launch|start|run|bring up|pull up|fire up|get me)\s+", re.IGNORECASE)
+SPLIT = re.compile(r"\s*,\s*|\s+and\s+|\s*&\s*|\s+then\s+", re.IGNORECASE)
 
 
 def _target_window(piece: str, opened: set[int]):
@@ -277,7 +278,7 @@ def _handle_open(text: str, progress) -> str | None:
     body = text
     if monitor is not None:
         body = re.split(r"\b(?:and\s+)?(?:put|place|arrange|organize|organise|set|move)?\s*(?:them|it|everything)?\s*(?:on|to)\b",
-                        text, 1, flags=re.I)[0]
+                        text, 1, flags=re.IGNORECASE)[0]
     body = OPEN_VERB.sub("", body.strip())
     # also strip a leading "open" that applied to the whole list
     pieces = [p for p in SPLIT.split(body) if p.strip()]
@@ -468,7 +469,7 @@ _WHEN = r"(\s+(за\s+|в\s+|on\s+|for\s+)?(?P<when>днес|утре|today|tomo
         r"събота|неделя|monday|tuesday|wednesday|thursday|friday|saturday|sunday))?"
 
 
-def _school_day(m) -> "dt.date":
+def _school_day(m) -> datetime.date:
     import datetime as dt
     word = (m.groupdict().get("when") or "днес").lower()
     today = dt.date.today()

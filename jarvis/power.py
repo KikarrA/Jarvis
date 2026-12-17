@@ -5,7 +5,8 @@ import subprocess
 
 def sleep() -> str:
     # Suspend (false = sleep, not hibernate). Turn hibernation off first so this really sleeps.
-    subprocess.run(["powercfg", "-h", "off"], capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
+    subprocess.run(["powercfg", "-h", "off"], capture_output=True, check=False,
+                   creationflags=subprocess.CREATE_NO_WINDOW)
     ok = ctypes.windll.powrprof.SetSuspendState(False, True, False)
     subprocess.Popen(["powercfg", "-h", "on"], creationflags=subprocess.CREATE_NO_WINDOW)
     return "Putting the PC to sleep." if ok else "Couldn't put the PC to sleep."
@@ -29,5 +30,5 @@ def sign_out() -> str:
 
 
 def cancel() -> str:
-    subprocess.run(["shutdown", "/a"], capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
+    subprocess.run(["shutdown", "/a"], capture_output=True, check=False, creationflags=subprocess.CREATE_NO_WINDOW)
     return "Cancelled the pending shutdown or restart."

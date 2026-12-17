@@ -14,13 +14,13 @@ try:
 except ImportError:
     pass
 
-from .windows import enable_dpi_awareness  # noqa: E402
+from .windows import enable_dpi_awareness
 
 enable_dpi_awareness()  # before anything touches windows
 
-from . import activity, health, memory, modes, nlu, speak, stopping  # noqa: E402
-from . import partial as partial_text  # noqa: E402
-from .config import ROOT, secret, settings  # noqa: E402
+from . import activity, health, memory, modes, nlu, speak, stopping
+from . import partial as partial_text
+from .config import ROOT, secret, settings
 
 log = logging.getLogger("jarvis")
 
@@ -375,7 +375,7 @@ def main() -> None:
                 if answer is not None:
                     log.info("(handled locally, no tokens used)")
                 elif settings["use_claude"] or settings["brain"] == "hermes":   # -> the picked models (router.py)
-                    from . import location   # where you are, from the device you're talking on
+                    from . import location  # where you are, from the device you're talking on
                     answer = brain.handle(text + location.note(via, msg_id or ""), chat=chat, recent=recent,
                                           progress=step)
                     thinking = getattr(brain, "last_thinking", "") or ""
@@ -499,7 +499,7 @@ def main() -> None:
         listener.on_barge = lambda kind, rest: idle() if kind == "stop" else None
         threading.Thread(target=listener.run, daemon=True, name="voice").start()
 
-        from . import hotkey   # a keyboard shortcut (Ctrl+Alt+J) that starts/stops listening without the wake word
+        from . import hotkey  # a keyboard shortcut (Ctrl+Alt+J) that starts/stops listening without the wake word
         hotkey.configure(settings["hotkey"], listener.trigger)
         if settings["hotkey_enabled"]:
             hotkey.set_enabled(True)

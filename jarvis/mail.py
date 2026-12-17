@@ -17,9 +17,9 @@ from .config import secret, settings
 TIMEOUT = 20
 # Senders and words that almost always mean newsletters, receipts and robots rather than a person.
 _BULK_SENDER = re.compile(r"no-?reply|do-?not-?reply|newsletter|notifications?@|mailer|marketing|news@|info@|"
-                          r"updates?@|promo|deals|offers", re.I)
+                          r"updates?@|promo|deals|offers", re.IGNORECASE)
 _URGENT = re.compile(r"\b(urgent|asap|important|action required|deadline|today|tomorrow|interview|invoice due|"
-                     r"overdue|payment failed|security alert|verify|password|meeting|exam|contract)\b", re.I)
+                     r"overdue|payment failed|security alert|verify|password|meeting|exam|contract)\b", re.IGNORECASE)
 
 
 class NotSetUp(Exception):
@@ -250,7 +250,7 @@ class NoAddress(Exception):
 def _all_mail(imap) -> str:
     """The folder that holds every message (Gmail's "All Mail", whatever it's called in the account's language)."""
     try:
-        typ, rows = imap.list()
+        _typ, rows = imap.list()
         for row in rows or []:
             line = row.decode(errors="replace")
             if r"\All" in line:

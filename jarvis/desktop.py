@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from jarvis.config import ROOT, settings  # noqa: E402
+from jarvis.config import ROOT, settings
 
 PORT = 8788   # the page knows it's the desktop app by this address (docs/index.html: `desktop`)
 TITLE = "Jarvis"
@@ -38,6 +38,7 @@ log = logging.getLogger("jarvis.desktop")
 def page_url() -> str:
     """The page, with this PC's pairing in the #fragment (never sent to the web server) pointing at Jarvis locally."""
     from urllib.parse import quote
+
     from jarvis import pc
     from jarvis.remote import b64e, ensure_keys
     topic, key = ensure_keys()

@@ -8,12 +8,11 @@ import base64
 import json
 import logging
 import threading
+from urllib.parse import urlsplit
 
 from cryptography.hazmat.primitives import serialization
 from py_vapid import Vapid01
 from pywebpush import WebPushException, webpush
-
-from urllib.parse import urlsplit
 
 from .config import ROOT, settings
 

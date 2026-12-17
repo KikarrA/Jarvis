@@ -140,8 +140,8 @@ def text(phone=None, app: str = "") -> str:
         ("Jarvis", f"running for {_for(time.time() - STARTED)}" + (f", app {app}" if app else "") + "."),
         ("Connection", _connection(phone)),
         ("Jarvis's share of the PC", _me() + "."),
-        ("This PC", f"CPU {psutil.cpu_percent(None):.0f}%, memory {vm.percent:.0f}% "
-                    f"({_gb(vm.used)} of {_gb(vm.total)}), up for {_for(time.time() - psutil.boot_time())}."),
+        ("This PC", (f"CPU {psutil.cpu_percent(None):.0f}%, memory {vm.percent:.0f}% "
+                     f"({_gb(vm.used)} of {_gb(vm.total)}), up for {_for(time.time() - psutil.boot_time())}.")),
         ("Listening", _listening()),
         ("AIs", _brains()),
         ("Usage", _today()),

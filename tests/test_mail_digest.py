@@ -39,7 +39,7 @@ def test_new_email_waits_for_the_evening_summary(inbox):
 
 
 def test_the_same_email_is_listed_once(inbox):
-    sent, box = inbox
+    _sent, box = inbox
     box.append(mail(1, True))
     proactive._check_mail()
     proactive._check_mail()

@@ -17,7 +17,7 @@ def test_where_comes_from_the_cache(monkeypatch):
 def test_unknown_place_is_looked_up_in_the_background(monkeypatch):
     looked = []
     monkeypatch.setitem(briefing.settings, "weather_city", "")
-    monkeypatch.setattr(briefing, "_cache", lambda: {})
+    monkeypatch.setattr(briefing, "_cache", dict)
     monkeypatch.setattr(briefing, "_looked", 0.0)
     monkeypatch.setattr(briefing, "place", lambda: looked.append(1))
     started = []

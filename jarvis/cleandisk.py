@@ -92,7 +92,7 @@ CATEGORIES = [
      "roots": _paths(LOCAL / "pip/Cache", LOCAL / "pip/cache", LOCAL / "npm-cache", ROAMING / "npm-cache",
                      LOCAL / "Yarn/Cache", LOCAL / "NuGet/v3-cache", LOCAL / "NuGet/plugins-cache")},
     {"id": "recycle", "label": "Recycle Bin", "verdict": "ask", "recycle": True,
-     "why": "Things you deleted. Once it's emptied you can't get them back.", "roots": lambda: []},
+     "why": "Things you deleted. Once it's emptied you can't get them back.", "roots": list},
     {"id": "models", "label": "Downloaded AI models", "verdict": "ask",
      "why": "Model caches from Hugging Face, PyTorch and Kaggle. Programs that need one download it again (can be "
             "gigabytes).",
@@ -102,8 +102,8 @@ CATEGORIES = [
 # Shown so you know where the space is, never cleaned here.
 LEAVE = [
     ("hiberfil", "Hibernation file", lambda d: Path(d + "\\hiberfil.sys"),
-     "Windows needs it to hibernate. To get the space back, turn hibernation off yourself: Start › type cmd › Run as "
-     "administrator › powercfg /h off."),
+     ("Windows needs it to hibernate. To get the space back, turn hibernation off yourself: Start › type cmd › Run as "
+      "administrator › powercfg /h off.")),
     ("pagefile", "Page file", lambda d: Path(d + "\\pagefile.sys"),
      "Windows' overflow memory. Leave it: when it can't grow, programs fail."),
     ("downloads", "Downloads", lambda d: HOME / "Downloads",

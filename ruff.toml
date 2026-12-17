@@ -1,0 +1,15 @@
+# Lint settings for `ruff check` (the code is written for 120-column lines).
+line-length = 120
+extend-exclude = [".venv"]
+
+[lint]
+# Jarvis is a long-running assistant: a failing tool, device or service is reported or skipped, never allowed to
+# crash it, so catching any Exception (and sometimes ignoring it) is on purpose.
+ignore = [
+    "BLE001",  # catch-exception-or-base-exception
+    "S110",    # try-except-pass
+    "S112",    # try-except-continue
+]
+
+[lint.isort]
+split-on-trailing-comma = false

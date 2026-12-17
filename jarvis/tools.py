@@ -1,14 +1,12 @@
 """The actions Claude can take on this PC: JSON schemas + the Python that runs them."""
 import ctypes
 import json
+import logging
 import re
 import subprocess
 import time
 
-import logging
-
-from . import (apps, approval, files, gesture, mail, memory, modes, pc, power, screens, spotify, sysinfo, ui,
-               watchers)
+from . import approval, apps, files, gesture, mail, memory, modes, pc, power, screens, spotify, sysinfo, ui
 from . import windows as win
 from .config import settings
 
@@ -920,7 +918,7 @@ def _send_email(args: dict) -> str:
         return str(e)
     if not to:
         return "Who should the email go to? Ask the user."
-    if re.search(r"\[[^\]]*\b(name|your|recipient|date|time)\b[^\]]*\]", args["message"], re.I):
+    if re.search(r"\[[^\]]*\b(name|your|recipient|date|time)\b[^\]]*\]", args["message"], re.IGNORECASE):
         return ("Error: the email still has a placeholder in [brackets]. Fill it in with the real details or leave it "
                 "out (sign with the user's name only if you know it), then call send_email again.")
     paths = [files.resolve(a) for a in args.get("attachments") or []]
@@ -993,10 +991,10 @@ def _empty_bin(args: dict) -> str:
 
 def _write_file(args: dict) -> str:
     p = files.resolve(args["path"])
-    if p.exists() and not args.get("append"):
-        if not _confirm("change", f"Overwrite {p.name}?", f"{p}\nalready exists ({files.fmt_size(p.stat().st_size)}) "
-                                                          f"and will be replaced.", "Overwrite"):
-            return DECLINED
+    if p.exists() and not args.get("append") and not _confirm(
+            "change", f"Overwrite {p.name}?",
+            f"{p}\nalready exists ({files.fmt_size(p.stat().st_size)}) and will be replaced.", "Overwrite"):
+        return DECLINED
     return files.write_file(args["path"], args["text"], bool(args.get("append")))
 
 
@@ -1006,8 +1004,8 @@ def _run_powershell(args: dict) -> str:
         return DECLINED
     try:
         proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", command],
-                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
-                              creationflags=subprocess.CREATE_NO_WINDOW)
+                              capture_output=True, check=False, text=True, encoding="utf-8", errors="replace",
+                              timeout=120, creationflags=subprocess.CREATE_NO_WINDOW)
     except subprocess.TimeoutExpired:
         return "The command was still running after 2 minutes, so I stopped waiting."
     out = (proc.stdout + ("\n" + proc.stderr if proc.stderr.strip() else "")).strip()
@@ -1037,8 +1035,8 @@ def _gb(n: float) -> str:
 
 def _system_summary() -> str:
     s = sysinfo.snapshot()
-    lines = [f"CPU {s['cpu']['pct']}% ({s['cpu']['name']}), memory {s['ram']['pct']}% "
-             f"({_gb(s['ram']['used'])} of {_gb(s['ram']['total'])})"]
+    lines = [(f"CPU {s['cpu']['pct']}% ({s['cpu']['name']}), memory {s['ram']['pct']}% "
+              f"({_gb(s['ram']['used'])} of {_gb(s['ram']['total'])})")]
     for g in s["gpus"]:
         lines.append(f"GPU {g['name']}: {g['load']:.0f}% load, {g['vram_used']:.0f}/{g['vram_total']:.0f} MB VRAM, {g['temp']:.0f}°C")
     for d in s["disks"]:

@@ -15,7 +15,7 @@ def clean(text: str | None) -> str:
     if not text:
         return ""
     line = next((l for l in text.strip().splitlines() if l.strip()), "")
-    line = re.sub(r"^\s*(title|заглавие)\s*:\s*", "", line, flags=re.I)
+    line = re.sub(r"^\s*(title|заглавие)\s*:\s*", "", line, flags=re.IGNORECASE)
     line = line.strip().strip("\"'“”„«»*`#").strip().rstrip(".!。").strip()
     if not line or len(line) > 60 or len(line.split()) > 8:
         return ""

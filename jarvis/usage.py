@@ -129,7 +129,7 @@ def summary() -> dict:
 
 def reset() -> None:
     with _lock:
-        for k in _data:
+        for k, v in _data.items():
             if k not in ("spend", "daily", "last"):   # the month's spend stays: it keeps the paid models under budget
-                _data[k] = {} if isinstance(_data[k], dict) else 0
+                _data[k] = {} if isinstance(v, dict) else 0
         _save()

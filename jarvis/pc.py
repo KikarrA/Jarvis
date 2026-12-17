@@ -9,6 +9,7 @@ import win32clipboard
 from . import media, sysinfo
 from . import windows as win
 
+
 def now_playing() -> dict | None:
     """Any app via Windows' media session (with album art); falls back to reading Spotify's window title."""
     info = media.now_playing()

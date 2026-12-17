@@ -2,7 +2,7 @@
 can't see pictures."""
 from jarvis import hermes, nlu
 
-NOTE = ("\n\n[The user attached these files from their phone (saved on this PC): D:\From Phone\IMG_1.jpeg. "
+NOTE = ("\n\n[The user attached these files from their phone (saved on this PC): D:\\From Phone\\IMG_1.jpeg. "
         "Open them with the Read tool (it shows images) if they matter for the request.]")
 
 

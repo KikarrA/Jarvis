@@ -122,7 +122,7 @@ def test_a_conversation_googles_filter_refuses_is_left_out_and_asked_again(monke
     monkeypatch.setattr(cloud.usage, "record_other", lambda *a, **k: None)
     monkeypatch.setattr(cloud.usage, "record_answer", lambda *a, **k: None)
     monkeypatch.setattr(cloud, "system_prompt", lambda: "sys")
-    monkeypatch.setattr("jarvis.hermes._ollama_tools", lambda: [])
+    monkeypatch.setattr("jarvis.hermes._ollama_tools", list)
     sent = []
     replies = iter([_Resp(200, {"choices": [{"finish_reason": "content_filter: PROHIBITED_CONTENT"}]}),
                     _Resp(200, {"choices": [{"message": {"content": "Hi!"}}]})])
@@ -141,7 +141,7 @@ def test_refused_twice_hands_over_to_the_next_brain(monkeypatch):
     monkeypatch.setattr(cloud.memory, "context", lambda *a, conversation=True, **k: "[talk]\n" if conversation else "[facts]\n")
     monkeypatch.setattr(cloud.usage, "record_other", lambda *a, **k: None)
     monkeypatch.setattr(cloud, "system_prompt", lambda: "sys")
-    monkeypatch.setattr("jarvis.hermes._ollama_tools", lambda: [])
+    monkeypatch.setattr("jarvis.hermes._ollama_tools", list)
     monkeypatch.setattr(cloud.requests, "post", lambda url, json=None, headers=None, timeout=None:
                         _Resp(200, {"choices": [{"finish_reason": "content_filter: PROHIBITED_CONTENT"}]}))
     brain = cloud.CloudBrain("gemini")

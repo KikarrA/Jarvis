@@ -17,8 +17,8 @@ _lock = threading.Lock()
 _active: dict[str, dict] = {}   # key -> {"text", "since", "told"}
 _send = None                    # fn(text): message the user (set by __main__)
 
-_LOGIN = re.compile(r"/login|log ?in|logged out|authenticat|api key|oauth|401|unauthori[sz]ed", re.I)
-_LIMIT = re.compile(r"usage limit|limit reached|rate.?limit|quota|429|too many requests|resets? ", re.I)
+_LOGIN = re.compile(r"/login|log ?in|logged out|authenticat|api key|oauth|401|unauthori[sz]ed", re.IGNORECASE)
+_LIMIT = re.compile(r"usage limit|limit reached|rate.?limit|quota|429|too many requests|resets? ", re.IGNORECASE)
 
 
 def set_sender(fn) -> None:

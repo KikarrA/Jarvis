@@ -323,7 +323,7 @@ def _rest(provider: str, model: str, r: requests.Response, search: bool = False)
     Gemini's chat and Google Search have separate allowances, so they rest separately. OpenRouter's free daily
     allowance covers all its free models, so when that's used up the whole of it rests until midnight UTC."""
     name = NAMES[provider]
-    if provider == "openrouter" and r.status_code == 429 and re.search(r"per[- ]day", r.text, re.I):
+    if provider == "openrouter" and r.status_code == 429 and re.search(r"per[- ]day", r.text, re.IGNORECASE):
         secs = _until_tomorrow_utc()
         _provider_resting[provider] = time.time() + secs
         log.info("%s: today's free allowance is used up; back in %s.", name,
@@ -421,7 +421,7 @@ def quick(prompt: str, providers=("groq", "nvidia"), max_tokens: int = 160) -> s
             continue
         brain = CloudBrain(provider)
         try:
-            r = brain._post(lambda model, timeout: requests.post(
+            r = brain._post(lambda model, timeout, brain=brain: requests.post(
                 f"{brain.base}/chat/completions", timeout=timeout, headers={"Authorization": f"Bearer {brain.key}"},
                 json={"model": model, "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}]}),
                 deadline=time.time() + 20, per_model=10)
@@ -527,7 +527,7 @@ class CloudBrain:
         if search and self.provider == "gemini":
             return self._search(note + command, progress, short + command)
         messages = [{"role": "system", "content": system_prompt()}, {"role": "user", "content": note + command}]
-        from .hermes import _ollama_tools   # Jarvis's tools in the OpenAI shape
+        from .hermes import _ollama_tools  # Jarvis's tools in the OpenAI shape
         spec, spent, started = _ollama_tools(), 0.0, time.time()
         extra = extra_options(self.provider, kind)
         try:

@@ -146,14 +146,14 @@ def gpus() -> list[dict]:
         out = subprocess.run(
             ["nvidia-smi", "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,fan.speed",
              "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, timeout=4, creationflags=subprocess.CREATE_NO_WINDOW,
+            capture_output=True, check=False, text=True, timeout=4, creationflags=subprocess.CREATE_NO_WINDOW,
         ).stdout
     except (OSError, subprocess.TimeoutExpired):
         return []
     result = []
     for line in out.strip().splitlines():
         f = [x.strip() for x in line.split(",")]
-        num = lambda s: float(s) if s.replace(".", "", 1).isdigit() else None  # noqa: E731
+        num = lambda s: float(s) if s.replace(".", "", 1).isdigit() else None
         if len(f) >= 6:
             result.append({"name": f[0].replace("NVIDIA ", ""), "load": num(f[1]), "vram_used": num(f[2]),
                            "vram_total": num(f[3]), "temp": num(f[4]), "fan": num(f[5])})

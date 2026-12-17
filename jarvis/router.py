@@ -28,16 +28,18 @@ ACTION = re.compile(
     r"volume|send|email|e-mail|reply|forward|text|message|upload|download|delete|remove|rename|copy|install|uninstall|"
     r"click|type|press|scroll|screenshot|record|lock|shut ?down|restart|sleep|turn (on|off)|switch|set|change|create|"
     r"make|organi[sz]e|clean|sort|find (my|the|a) (file|folder|pdf|photo|video)|folder|file|desktop|monitor|window|"
-    r"tab|browser|spotify|chrome|opera|zen|discord|steam|remind me|schedule|every (day|morning|evening|hour))\b", re.I)
+    r"tab|browser|spotify|chrome|opera|zen|discord|steam|remind me|schedule|every (day|morning|evening|hour))\b",
+    re.IGNORECASE)
 CODE = re.compile(r"\b(code|script|python|javascript|typescript|html|css|regex|bug|debug|function|compile|program|"
-                  r"sql|api|json|stack ?trace|error in)\b", re.I)
+                  r"sql|api|json|stack ?trace|error in)\b", re.IGNORECASE)
 SIGHT = re.compile(r"(\bscreen\b|\blook at\b|what do you see|\bphoto\b|\bpicture\b|\bimage\b|"
-                   r"\[the user attached these files)", re.I)
+                   r"\[the user attached these files)", re.IGNORECASE)
 CURRENT = re.compile(r"\b(news|latest|today'?s|this week|right now|currently|price|cost of|how much is|stock|crypto|"
                      r"bitcoin|score|who won|results?|release date|weather in|search|look up|google|online|on the web|"
-                     r"what'?s new|trending|recent|update on|2025|2026|2027)\b", re.I)
-LONG = re.compile(r"(youtube\.com|youtu\.be|\bvideo\b|\bpdf\b|\bdocument\b|\bsummari[sz]e\b|\btranscript\b)", re.I)
-X = re.compile(r"(\btwitter\b|\btweets?\b|\bx\.com\b|on x\b|\belon\b|\bgrok\b)", re.I)
+                     r"what'?s new|trending|recent|update on|2025|2026|2027)\b", re.IGNORECASE)
+LONG = re.compile(r"(youtube\.com|youtu\.be|\bvideo\b|\bpdf\b|\bdocument\b|\bsummari[sz]e\b|\btranscript\b)",
+                  re.IGNORECASE)
+X = re.compile(r"(\btwitter\b|\btweets?\b|\bx\.com\b|on x\b|\belon\b|\bgrok\b)", re.IGNORECASE)
 
 # The same in Bulgarian (word starts, so every ending counts: "отвори", "отворих", "отворете"...). Without these, a
 # Bulgarian task ("направи домашното", "изтрий папката") looked like small talk and went to a free chat model.
@@ -46,16 +48,17 @@ ACTION_BG = re.compile(
     r"изпрат|прати|препрат|качи|свали|изтег|изтри|махни|преименув|копир|инсталир|деинсталир|кликн|натисн|напиши|"
     r"напишете|запиш|запази|заключ|изключ|рестартир|приспи|включ|смени|промени|създай|създад|направи|направете|"
     r"организир|почист|изчист|подреди|намери (ми )?(файл|папк|снимк|видео|pdf)|папк|файл|десктоп|монитор|прозор|"
-    r"браузър|напомни|насрочи|всеки ден|всяка сутрин|всяка вечер|домашн|упражнени|задачата|отговори на)\w*", re.I)
-CODE_BG = re.compile(r"\b(код|скрипт|програм|функци|грешка в|бъг|дебъг|numpy|pandas|java\b|c\+\+|c#|компилир)\w*", re.I)
-SIGHT_BG = re.compile(r"(\bекран|\bпогледни|какво виждаш|\bснимка(та)?\b|\bкартина(та)?\b|\bизображение(то)?\b)", re.I)
+    r"браузър|напомни|насрочи|всеки ден|всяка сутрин|всяка вечер|домашн|упражнени|задачата|отговори на)\w*", re.IGNORECASE)
+CODE_BG = re.compile(r"\b(код|скрипт|програм|функци|грешка в|бъг|дебъг|numpy|pandas|java\b|c\+\+|c#|компилир)\w*", re.IGNORECASE)
+SIGHT_BG = re.compile(r"(\bекран|\bпогледни|какво виждаш|\bснимка(та)?\b|\bкартина(та)?\b|\bизображение(то)?\b)", re.IGNORECASE)
 CURRENT_BG = re.compile(r"\b(новин|днешн|в момента|цена|цени|колко струва|курс|борс|крипто|биткойн|резултат|кой спечели|"
-                        r"времето в|прогноз|потърси|търси|в интернет|онлайн|последни|актуалн)\w*", re.I)
-LONG_BG = re.compile(r"\b(видео|документ|обобщи|резюмир|транскрипц)\w*", re.I)
+                        r"времето в|прогноз|потърси|търси|в интернет|онлайн|последни|актуалн)\w*", re.IGNORECASE)
+LONG_BG = re.compile(r"\b(видео|документ|обобщи|резюмир|транскрипц)\w*",
+                     re.IGNORECASE)
 
 
 PLEASANTRY = re.compile(r"^\W*(thanks?( you)?|thx|ty|ok(ay)?|cool|nice|great|perfect|lol|haha|good( job)?|"
-                        r"awesome|wow|yes|yep|no|nope)\W*$", re.I)
+                        r"awesome|wow|yes|yep|no|nope)\W*$", re.IGNORECASE)
 TASKS = ("action", "code", "sight")
 
 

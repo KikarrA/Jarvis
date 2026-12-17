@@ -22,8 +22,7 @@ def test_app_names():
 
 
 def test_recap(monkeypatch):
-    day = dt.date(2026, 10, 30)   # a Friday
-    start = dt.datetime(2026, 10, 30, 9).timestamp() * 1000
+    start = dt.datetime(2026, 10, 30, 9).timestamp() * 1000   # a Friday
     monkeypatch.setattr(recap.activity, "summary", lambda limit: [
         {"kind": "command", "status": "done", "started": start + 3, "text": "open spotify"},
         {"kind": "command", "status": "done", "started": start + 2, "text": "Open Spotify"},

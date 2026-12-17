@@ -45,16 +45,18 @@ KINDS = [   # (words, extensions, how to say it) — first match wins, so the sp
     (("file", "files", "thing", "something"), None, "file"),
 ]
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
-STOP = set("""a an the my me i you it this that these those of from in on at to for with and please can could
-would send find get give show where wheres is was were did do what which one ones all some any just again
-downloaded download downloads saved save made got received took take today yesterday morning afternoon evening
-tonight week month last this past recent recently latest newest new ago days day hours hour earlier
-monday tuesday wednesday thursday friday saturday sunday folder desktop documents pictures videos music
-there here now phone""".split())
+STOP = {"a", "an", "the", "my", "me", "i", "you", "it", "this", "that", "these", "those", "of", "from", "in", "on",
+        "at", "to", "for", "with", "and", "please", "can", "could", "would", "send", "find", "get", "give", "show",
+        "where", "wheres", "is", "was", "were", "did", "do", "what", "which", "one", "ones", "all", "some", "any",
+        "just", "again", "downloaded", "download", "downloads", "saved", "save", "made", "got", "received", "took",
+        "take", "today", "yesterday", "morning", "afternoon", "evening", "tonight", "week", "month", "last", "past",
+        "recent", "recently", "latest", "newest", "new", "ago", "days", "day", "hours", "hour", "earlier", "monday",
+        "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "folder", "desktop", "documents",
+        "pictures", "videos", "music", "there", "here", "now", "phone"}
 
 TRIGGER = re.compile(r"^(?:(?:can|could|would) you |please |hey |ok(?:ay)? )*"
                      r"(?P<verb>send|find|get|give|show|where'?s|where is|look for|search for|what did i)"
-                     r"(?: me)?\s+(?P<rest>.+?)[?.!]*$", re.I)
+                     r"(?: me)?\s+(?P<rest>.+?)[?.!]*$", re.IGNORECASE)
 
 _pending: dict = {}   # {"items": [Path], "ts": float}
 
@@ -250,7 +252,7 @@ def pick(text: str) -> str | None:
         return None
     m = re.match(r"^(?:(?:ok(?:ay)?|yes|yeah|please)[,.]? )*(?:send(?: me)?|give me|get me)?\s*(?:the |number |no\.? ?|#)?"
                  r"(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|sixth|6th|last|it|that(?: one)?|\d)"
-                 r"(?: one)?(?: please)?[.!]*$", text.strip(), re.I)
+                 r"(?: one)?(?: please)?[.!]*$", text.strip(), re.IGNORECASE)
     if not m:
         return None
     word = m.group(1).lower()

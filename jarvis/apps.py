@@ -76,7 +76,7 @@ def start_apps() -> list[dict]:
     if _start_apps is None:
         out = subprocess.run(
             ["powershell", "-NoProfile", "-Command", "Get-StartApps | ConvertTo-Json -Compress"],
-            capture_output=True, text=True, encoding="utf-8", creationflags=subprocess.CREATE_NO_WINDOW,
+            capture_output=True, check=False, text=True, encoding="utf-8", creationflags=subprocess.CREATE_NO_WINDOW,
         ).stdout
         _start_apps = json.loads(out) if out.strip() else []
     return _start_apps

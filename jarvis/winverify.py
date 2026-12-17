@@ -33,8 +33,11 @@ class _NoHello(Exception):
 
 
 def _hello(reason: str) -> bool:
-    from winrt.windows.security.credentials.ui import (UserConsentVerificationResult, UserConsentVerifier,
-                                                       UserConsentVerifierAvailability)
+    from winrt.windows.security.credentials.ui import (
+        UserConsentVerificationResult,
+        UserConsentVerifier,
+        UserConsentVerifierAvailability,
+    )
 
     async def run():
         if await UserConsentVerifier.check_availability_async() != UserConsentVerifierAvailability.AVAILABLE:

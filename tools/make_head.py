@@ -20,8 +20,9 @@ NCOMP = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 
 
 def load(path):
-    data = open(path, "rb").read()
-    magic, version, length = struct.unpack_from("<III", data, 0)
+    with open(path, "rb") as f:
+        data = f.read()
+    magic, _version, length = struct.unpack_from("<III", data, 0)
     assert magic == 0x46546C67, "not a glb"
     off, doc, binary = 12, None, None
     while off < length:

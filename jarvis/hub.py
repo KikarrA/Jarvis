@@ -244,7 +244,7 @@ class _Handler(BaseHTTPRequestHandler):
 def _version() -> str:
     try:
         return subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True,
-                              text=True, timeout=10).stdout.strip()
+                              check=False, text=True, timeout=10).stdout.strip()
     except OSError:
         return ""
 
@@ -258,7 +258,8 @@ def _update_nightly() -> None:
             continue
         before = _version()
         try:
-            subprocess.run(["git", "-C", str(ROOT), "pull", "--ff-only", "-q"], capture_output=True, timeout=300)
+            subprocess.run(["git", "-C", str(ROOT), "pull", "--ff-only", "-q"], capture_output=True, check=False,
+                           timeout=300)
         except (OSError, subprocess.TimeoutExpired):
             log.info("Couldn't update", exc_info=True)
             continue

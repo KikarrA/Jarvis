@@ -84,7 +84,7 @@ def model_for(lang: str) -> str:
     if lang == "en":
         return settings["whisper_model"]
     name = settings.get("whisper_model_multi", "small")
-    return name[:-3] if name.endswith(".en") else name
+    return name.removesuffix(".en")
 
 
 def _cuda_ready() -> bool:
@@ -612,7 +612,7 @@ class VoiceListener:
             beam_size=5,                           # search wider for the right words (base used greedy = more mistakes)
             temperature=[0.0, 0.2, 0.4],           # retry a little hotter if a pass looks like a hallucination
             condition_on_previous_text=False,      # each command is independent; stops it echoing an earlier one
-            vad_filter=True, vad_parameters=dict(min_silence_duration_ms=300),
+            vad_filter=True, vad_parameters={"min_silence_duration_ms": 300},
             no_speech_threshold=0.7,
             initial_prompt=PROMPTS[lang])
         # Whisper hallucinates words like "You" on silence; drop only segments it's quite sure aren't speech
@@ -680,7 +680,7 @@ def transcribe_phone(pcm: bytes, keep_wake: bool = False) -> tuple[str, str]:
             lang = "en"
     segments, _ = model.transcribe(
         samples, language=lang, beam_size=5, temperature=[0.0, 0.2, 0.4], condition_on_previous_text=False,
-        vad_filter=True, vad_parameters=dict(min_silence_duration_ms=300), no_speech_threshold=0.7,
+        vad_filter=True, vad_parameters={"min_silence_duration_ms": 300}, no_speech_threshold=0.7,
         initial_prompt=PROMPTS[lang])
     text = " ".join(s.text.strip() for s in segments if s.no_speech_prob < 0.85).strip()
     if not keep_wake:

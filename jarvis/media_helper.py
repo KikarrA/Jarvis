@@ -26,7 +26,7 @@ def _watch_parent(pid: int) -> None:
 
 
 def main() -> None:
-    from jarvis import media   # winrt is only imported in here, never in Jarvis itself
+    from jarvis import media  # winrt is only imported in here, never in Jarvis itself
 
     if len(sys.argv) > 1:
         threading.Thread(target=_watch_parent, args=(int(sys.argv[1]),), daemon=True).start()

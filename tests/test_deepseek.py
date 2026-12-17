@@ -39,7 +39,7 @@ def test_its_thinking_goes_back_with_its_tool_calls(monkeypatch):
     monkeypatch.setattr(cloud.usage, "record_other", lambda *a, **k: None)
     monkeypatch.setattr(cloud.tools, "run", lambda name, args: "done")
     monkeypatch.setattr(cloud, "system_prompt", lambda: "You are Jarvis.")
-    monkeypatch.setattr("jarvis.hermes._ollama_tools", lambda: [])
+    monkeypatch.setattr("jarvis.hermes._ollama_tools", list)
     monkeypatch.setitem(cloud.settings, "deepseek_model", "")
     replies = [
         {"choices": [{"message": {"content": "", "reasoning_content": "I should open it.",
@@ -55,7 +55,7 @@ def test_its_thinking_goes_back_with_its_tool_calls(monkeypatch):
     brain = cloud.CloudBrain("deepseek")
     assert brain.handle("open notepad", kind="action") == "Opened."
     assert bodies[0]["model"] == "deepseek-flash" and bodies[0]["thinking"] == {"type": "enabled"}
-    assistant = [m for m in bodies[1]["messages"] if m["role"] == "assistant"][0]
+    assistant = next(m for m in bodies[1]["messages"] if m["role"] == "assistant")
     assert assistant["reasoning_content"] == "I should open it."
 
 

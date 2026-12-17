@@ -61,9 +61,9 @@ def set_notifier(fn) -> None:
 
 class _Items(HTMLParser):
     """Visible text, one line per block, and every link's text with its address."""
-    SKIP = {"script", "style", "noscript", "svg", "template", "head", "iframe"}
-    BLOCK = {"p", "div", "li", "tr", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6", "section", "article", "br",
-             "a", "button", "span", "dd", "dt", "figcaption", "label", "option"}
+    SKIP = frozenset({"script", "style", "noscript", "svg", "template", "head", "iframe"})
+    BLOCK = frozenset({"p", "div", "li", "tr", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6", "section", "article",
+                       "br", "a", "button", "span", "dd", "dt", "figcaption", "label", "option"})
 
     def __init__(self, base: str):
         super().__init__(convert_charrefs=True)
@@ -124,7 +124,8 @@ class _Items(HTMLParser):
 
 
 _NAME = re.compile(r'"(?:name|title|productName|displayName|headline)"\s*:\s*"((?:[^"\\]|\\.){3,140})"')
-_NOISE = re.compile(r"^[\W\d_]+$|^\d+\s*(?:sec|min|hour|day|week|month|year)s?\s+ago$|^(?:just now|today|yesterday)$", re.I)
+_NOISE = re.compile(r"^[\W\d_]+$|^\d+\s*(?:sec|min|hour|day|week|month|year)s?\s+ago$|^(?:just now|today|yesterday)$",
+                    re.IGNORECASE)
 
 
 def items_of(page: str, base: str) -> list[str]:
@@ -181,7 +182,7 @@ def _rendered(url: str) -> str:
     try:
         r = subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-first-run", "--mute-audio",
                             f"--user-agent={AGENT}", "--virtual-time-budget=8000", "--dump-dom", url],
-                           capture_output=True, timeout=60, creationflags=flags)
+                           capture_output=True, check=False, timeout=60, creationflags=flags)
         return r.stdout.decode("utf-8", "replace")
     except (subprocess.TimeoutExpired, OSError):
         log.debug("headless read of %s failed", url, exc_info=True)

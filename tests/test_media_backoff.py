@@ -1,6 +1,5 @@
 """When Windows' media service stops answering, Jarvis backs off and kills the stuck helper process instead of piling
 up stuck threads in itself (media.py, media_helper.py)."""
-import sys
 import threading
 import time
 

@@ -5,14 +5,14 @@ Every message, both ways, is AES-256-GCM encrypted with a key only the phone and
 sees ciphertext. The tunnel's address changes when it restarts, so we announce it (encrypted) on an ntfy.sh topic;
 that's the only thing the relay carries now, a handful of messages a day instead of thousands.
 """
-import os
 import asyncio
 import base64
 import collections
 import json
-import re
 import logging
 import mimetypes
+import os
+import re
 import secrets
 import threading
 import time
@@ -24,8 +24,27 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
-from . import (activity, approval, away, camera, faceid, inbox, media, modes, nap, outbox, pc, proactive, push, screens,
-               siri, stopping, sysinfo, tools, watchers)
+from . import (
+    activity,
+    approval,
+    away,
+    camera,
+    faceid,
+    inbox,
+    media,
+    modes,
+    nap,
+    outbox,
+    pc,
+    proactive,
+    push,
+    screens,
+    siri,
+    stopping,
+    sysinfo,
+    tools,
+    watchers,
+)
 from .config import ROOT, secret, set_secret, set_setting, settings
 from .tunnel import Tunnel, last_url
 
@@ -693,7 +712,7 @@ class PhoneChannel:
                 self.reply(msg_id, last[-1]["t"] if last else "On it...", done=False,
                            step_kind=last[-1]["k"] if last else "")
         elif kind == "sync":
-            if data.get("tz") and not (data.get("client") or {}).get("kind") == "computer":
+            if data.get("tz") and (data.get("client") or {}).get("kind") != "computer":
                 proactive.set_phone_tz(str(data["tz"]))   # where you are: the 22:00 email summary goes by your clock
             self.send_state()
             self.deliver_messages(force=True)   # anything that was waiting for the app to open
@@ -869,7 +888,7 @@ class PhoneChannel:
                 set_setting(key, value)
                 log.info("%s turned %s.", MODEL_TICKS[key], "on" if value else "off")
             elif isinstance(key, str) and key.endswith("_model") and key[:-6] in ("gemini", "openrouter", "nvidia", "groq", "nemotron"):
-                from . import cloud   # a model picked on an AI's details page ("" = Jarvis picks)
+                from . import cloud  # a model picked on an AI's details page ("" = Jarvis picks)
                 pick = data.get("value") if isinstance(data.get("value"), str) else None
                 if pick is not None and (pick == "" or pick in cloud.choices(key[:-6])):
                     set_setting(key, pick)

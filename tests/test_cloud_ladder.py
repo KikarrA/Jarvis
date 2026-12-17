@@ -99,7 +99,7 @@ def test_when_none_answer_in_time_the_next_brain_takes_over(monkeypatch):
 def test_a_pasted_key_is_checked_before_it_is_kept(monkeypatch):
     """The app's Paste Key: a key the provider turns down changes nothing; a good one is kept and switched on."""
     kept, ticked = {}, {}
-    import jarvis.config as config
+    from jarvis import config
     monkeypatch.setattr(config, "set_secret", lambda k, v: kept.__setitem__(k, v))
     monkeypatch.setattr(config, "set_setting", lambda k, v: ticked.__setitem__(k, v))
     monkeypatch.setattr(cloud, "key_check", lambda provider, key: (True, "") if key.endswith("good") else (False, "401"))

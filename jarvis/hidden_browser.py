@@ -32,7 +32,8 @@ def _chrome_version() -> str:
     try:
         out = subprocess.run(["powershell", "-NoProfile", "-Command",
                               f"(Get-Item '{CHROME}').VersionInfo.ProductVersion"],
-                             capture_output=True, text=True, timeout=10, creationflags=subprocess.CREATE_NO_WINDOW)
+                             capture_output=True, check=False, text=True, timeout=10,
+                             creationflags=subprocess.CREATE_NO_WINDOW)
         return out.stdout.strip() or "140.0.0.0"
     except Exception:
         return "140.0.0.0"
@@ -57,11 +58,12 @@ def _close_hidden() -> None:
     """The hidden browser and a visible window can't share the profile at once: close the hidden one."""
     try:
         out = subprocess.run(["powershell", "-NoProfile", "-Command",
-                              "Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Where-Object "
-                              f"{{ $_.CommandLine -like '*{PROFILE.name}*' }} | ForEach-Object {{ $_.ProcessId }}"],
-                             capture_output=True, text=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
+                              ("Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Where-Object "
+                               f"{{ $_.CommandLine -like '*{PROFILE.name}*' }} | ForEach-Object {{ $_.ProcessId }}")],
+                             capture_output=True, check=False, text=True, timeout=15,
+                             creationflags=subprocess.CREATE_NO_WINDOW)
         for pid in out.stdout.split():
-            subprocess.run(["taskkill", "/F", "/T", "/PID", pid], capture_output=True,
+            subprocess.run(["taskkill", "/F", "/T", "/PID", pid], capture_output=True, check=False,
                            creationflags=subprocess.CREATE_NO_WINDOW)
     except Exception:
         log.debug("couldn't close the hidden browser", exc_info=True)

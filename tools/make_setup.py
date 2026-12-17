@@ -31,7 +31,7 @@ def main() -> int:
                f"/out:{OUT}", f"/win32icon:{ico}", f"/win32manifest:{SETUP / 'launcher.manifest'}",
                f"/resource:{SETUP / 'setup.ps1'},setup.ps1", f"/resource:{ROOT / 'docs' / 'icon-192.png'},logo.png",
                str(SETUP / "installer.cs")]
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        result = subprocess.run(cmd, capture_output=True, check=False, text=True)
     print(result.stdout.strip() or f"Built {OUT} ({OUT.stat().st_size // 1024} KB)")
     return result.returncode
 
